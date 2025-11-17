@@ -1,0 +1,21 @@
+{
+  "premiumUpgradeInfo": {
+    "regular": {
+      "cost": {
+        "amount": "150.00",
+        "curr": "Rs"
+      },
+      "duration": "1",
+      "monthlyCredits": "25"
+    },
+    "offer": {
+      "cost": {
+        "amount": "50",
+        "curr": "Rs"
+      },
+      "duration": "0",
+      "monthlyCredits": "25",
+      "coupon": "LAUNCH"
+    }
+  }
+}

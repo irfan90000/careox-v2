@@ -1,0 +1,71 @@
+version: '3'
+services:
+
+  #PHP Service
+  php:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    image: dakram10/php
+    command: "php-fpm"
+    restart: always
+    tty: true
+    environment:
+      SERVICE_NAME: php
+      SERVICE_TAGS: dev
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini
+
+  #Nginx Service
+  nginx_server:
+    restart: unless-stopped
+    image: staticfloat/nginx-certbot
+    ports:
+      - 80:80/tcp
+      - 443:443/tcp
+    environment:
+      CERTBOT_EMAIL: ${CERTBOT_EMAIL}
+      # variable names are space-separated
+      ENVSUBST_VARS: FQDN
+      FQDN: ${FQDN}
+    volumes:
+      - ./docker/nginx/user.conf.d/:/etc/nginx/user.conf.d:ro
+      - ./letsencrypt:/etc/letsencrypt
+      - ./:/var/www
+      - ./docker/nginx/localhost/:/etc/letsencrypt/live/localhost/
+
+  #Supervisor
+  supervisor:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    command: "sudo supervisord -c /etc/supervisor/supervisord.conf"
+    image: dakram10/php
+    restart: always
+    tty: true
+    environment:
+      SERVICE_NAME: supervisor
+      SERVICE_TAGS: dev
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./docker/supervisor/conf.d/:/etc/supervisor/conf.d/
+
+#  #MariaDb Service
+#  mariadb:
+#    image: 'docker.io/bitnami/mariadb:10.1-debian-10'
+#    ports:
+#    - $DB_PORT:3306
+#    environment:
+#    - ALLOW_EMPTY_PASSWORD=yes
+#    - MARIADB_USER=$DB_USERNAME
+#    - MARIADB_DATABASE=$DB_DATABASE
+#    - MARIADB_PASSWORD=$DB_PASSWORD
+
+volumes:
+  letsencrypt:
+  dbdata:
+    driver: local
